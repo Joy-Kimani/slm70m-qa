@@ -1,0 +1,146 @@
+{
+	"info": {
+		"_postman_id": "133ec3ce-ad38-46d3-ac6a-9ba02899958a",
+		"name": "slm70m-qa",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "35129429",
+		"_collection_link": "https://lunar-astronaut-461163.postman.co/workspace/slm70m-qa~9b957cfd-b8ac-4ac0-9494-22633ecee9d8/collection/35129429-133ec3ce-ad38-46d3-ac6a-9ba02899958a?action=share&source=collection_link&creator=35129429"
+	},
+	"item": [
+		{
+			"name": "root",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+							"pm.test(\"TinyStories 70M\", () => pm.expect(pm.response.json().name).to.eql(\"TinyStories 70M\"));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://slm70m.onrender.com/",
+					"protocol": "https",
+					"host": [
+						"slm70m",
+						"onrender",
+						"com"
+					],
+					"path": [
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "health",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"status is 200\", () => pm.expect(pm.response).to.have.status(200));",
+							"pm.test(\"response body is as expected\", () => pm.expect(pm.response.json()).to.deep.equal({ status: \"healthy\" }));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://slm70m.onrender.com/health",
+					"protocol": "https",
+					"host": [
+						"slm70m",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "generate",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+							"pm.test(\"has generated_text\", () => {",
+							"    pm.expect(pm.response.json()).to.have.property(\"generated_text\");",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"prompt\": \"Once upon a time\",\n    \"max_tokens\": 50\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://slm70m.onrender.com/generate",
+					"protocol": "https",
+					"host": [
+						"slm70m",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"generate"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
