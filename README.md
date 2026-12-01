@@ -6,7 +6,7 @@ The API under test is a FastAPI service that serves a 70M-parameter TinyStories 
 
 ## Key findings
 
-All numbers come from runs against the live service on 28 November 2026. Full write-ups, with steps to reproduce and evidence are in [BUGS.md](BUGS.md).
+All numbers come from runs against the live service on 28 November 2026. Full write-ups, with steps to reproduce and evidence are in [BUG.md](BUG.md).
 
 | Finding | Evidence | Status |
 |---|---|---|
