@@ -57,3 +57,9 @@ def test_whitespace_only_prompt_does_not_crash(client):
 def test_non_ascii_prompt_does_not_crash(client, prompt):
     response = generate(client, prompt=prompt, max_tokens=10)
     assert response.status_code < 500
+
+# verify that wrong spelling does not affect the generation endpoint.
+@pytest.mark.parametrize("prompt", ["ocne upon a tiemp"])
+def test_wrong_spelling_does_not_affect(client, prompt):
+    response = generate(client, prompt=prompt, max_tokens=10)
+    assert response.status_code < 500
