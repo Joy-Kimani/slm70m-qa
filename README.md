@@ -1,4 +1,5 @@
 # slm70m-qa
+![tests](https://github.com/Joy-Kimani/slm70m-qa/actions/workflows/tests.yml/badge.svg)
 
 An automated and exploratory test suite for a small language model API deployed on a free cloud tier.
 

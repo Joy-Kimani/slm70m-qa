@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 6 * * *"   # daily at 06:00 UTC (09:00 Nairobi)
+  workflow_dispatch:       # adds a "Run workflow" button in the Actions tab
 
 jobs:
   quick-tests:
