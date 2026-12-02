@@ -19,6 +19,7 @@ def test_generate_response_shape(client):
     assert body["generated_text"].strip() != ""
 
 # check that omitting max_tokens uses a server-side default and succeeds
+@pytest.mark.slow
 def test_generate_uses_default_max_tokens(client):
     response = generate(client)
     assert response.status_code == 200
@@ -30,7 +31,7 @@ def test_max_tokens_limits_output_length(client):
     long = generate(client, max_tokens=100).json()["generated_text"]
     assert len(short) < len(long)
 
-
+@pytest.mark.slow
 @pytest.mark.parametrize("max_tokens", [1, 256])
 # boundary test
 def test_max_tokens_boundaries(client, max_tokens):
@@ -38,6 +39,7 @@ def test_max_tokens_boundaries(client, max_tokens):
     assert response.status_code == 200
 
 # maximum allowed 300-character prompt length
+@pytest.mark.slow
 def test_longest_allowed_prompt(client):
     response = generate(client, prompt="a" * 300, max_tokens=20)
     assert response.status_code == 200
@@ -59,7 +61,7 @@ def test_non_ascii_prompt_does_not_crash(client, prompt):
     assert response.status_code < 500
 
 # verify that wrong spelling does not affect the generation endpoint.
-@pytest.mark.parametrize("prompt", ["ocne upon a tiemp"])
-def test_wrong_spelling_does_not_affect(client, prompt):
+@pytest.mark.parametrize("prompt", ["ocne upon a tiemp", "ONCE upon A time"])
+def test_misspelled_prompt_does_not_crash(client, prompt):
     response = generate(client, prompt=prompt, max_tokens=10)
     assert response.status_code < 500

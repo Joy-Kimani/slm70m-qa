@@ -1,3 +1,6 @@
+import pytest
+
+@pytest.mark.slow
 #check the root endpoint
 def test_root_returns_200_json(client):
     response = client.get("/")

@@ -20,19 +20,20 @@ What the suite found to be solid: input validation. Every invalid payload I trie
 
 ## What is tested
 
-The suite has 34 tests across five files:
+The suite has 36 tests across five files:
 
 | File | What it covers |
 |---|---|
+| `tests/conftest.py` | The shared `client` fixture. Before any test runs, it waits for `/health` to return 200 and sends one tiny warm-up request, so a sleeping free-tier server does not cause connection errors. |
 | `tests/test_smoke.py` | The docs page loads. |
 | `tests/test_api_contract.py` | Status codes, content types and bodies for `/` and `/health`; 404 for unknown routes; 405 for wrong methods; 422 for a missing body. |
 | `tests/test_input_validation.py` | Ten invalid payloads (parametrized), malformed JSON, and the shape of the 422 error body. |
-| `tests/test_generate.py` | Response shape, default `max_tokens`, `max_tokens` boundaries (1 and 256), the longest allowed prompt (300 characters), ignored extra fields, whitespace-only and non-ASCII prompts. |
+| `tests/test_generate.py` | Response shape, default `max_tokens`, `max_tokens` boundaries (1 and 256), the longest allowed prompt (300 characters), ignored extra fields, whitespace-only, non-ASCII and misspelled prompts. |
 | `tests/test_behaviour.py` | Repeat-call behaviour (same prompt twice) and the context-limit characterization test. |
 
 `postman/slm70m-qa.postman_collection.json` holds a Postman collection that checks the same endpoints with test scripts.
 
-`explore/` holds the exploratory scripts used to gather the evidence in `BUGS.md`:
+`explore/` holds the exploratory scripts used to gather the evidence in `BUG.md`:
 
 | Script | Purpose |
 |---|---|
@@ -54,12 +55,26 @@ Requires Python 3.12 or later.
 git clone <this-repo-url>
 cd slm70m-qa
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # fish: source .venv/bin/activate.fish
 pip install -r requirements.txt
 python -m pytest
 ```
 
 Activate the virtual environment in every new terminal, or use `python -m pytest`, which always uses the active environment's Python.
+
+The tests run against the live service by default, so there is no server to start. The `client` fixture in `tests/conftest.py` waits for `/health` to return 200 (up to `API_READY_TIMEOUT` seconds, default 300) and sends one warm-up request first. This handles the free tier waking from sleep.
+
+### Quick runs and slow tests
+
+Tests that generate long outputs (for example `max_tokens=256`) or use very long prompts are tagged `@pytest.mark.slow`. The marker is registered in `pytest.ini`. Any test file that uses it needs `import pytest` at the top.
+
+```bash
+python -m pytest                  # full suite, including slow tests
+python -m pytest -m "not slow"    # quick check, skips tests marked slow
+python -m pytest --durations=10   # show the 10 slowest tests
+```
+
+### Other options
 
 To test a local copy of the API instead of the live service:
 
@@ -73,12 +88,6 @@ To produce an HTML report:
 python -m pytest --html=reports/report.html --self-contained-html
 ```
 
-To see which tests are slowest:
-
-```bash
-python -m pytest --durations=10
-```
-
 To run one exploratory script, for example the idle probe with a 20-minute wait:
 
 ```bash
@@ -89,7 +98,7 @@ Send no other requests to the service while an idle probe is running, or the idl
 
 ## Known limitations
 
-- The tests run against a live free-tier service, so timings vary a lot between runs. The full suite took between about 1.5 and 2 minutes in my runs, mostly because of the longer generation requests.
+- The tests run against a live free-tier service, so timings vary a lot between runs. The full suite took between about 1.5 and 4 minutes in my runs, mostly because of the longer generation requests. The quick run (`-m "not slow"`) is much shorter.
 - The shared HTTP client uses a 60-second timeout. `test_long_prompt_shortens_output` uses 180 seconds for its requests, because the 256-token requests sometimes exceed 60 seconds.
 - Each idle-gap result was observed once. They have not been repeated.
 - The characterization tests may fail intermittently because the model output length varies.
@@ -98,8 +107,8 @@ Send no other requests to the service while an idle probe is running, or the idl
 
 1. **Stage 1 (this repository):** functional tests, validation tests, behaviour tests, a Postman collection and a bug report.
 2. **Stage 2:** load testing, to see how the service behaves under concurrent requests with one worker thread.
-3. **Stage 3:** CI, with a scheduled GitHub Actions run of the suite.
+3. **Stage 3:** CI. A GitHub Actions workflow (`.github/workflows/tests.yml`) runs the quick tests on each push and pull request. A scheduled run is still to do.
 
 ## Tech
 
-Python, pytest, httpx, pytest-html, Postman.
+Python, pytest, httpx, pytest-html, Postman, GitHub Actions.

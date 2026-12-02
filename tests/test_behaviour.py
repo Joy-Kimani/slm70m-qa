@@ -1,3 +1,5 @@
+import pytest
+
 # check what is generated when the model is promted twice
 # after the test it turns out the output is not the same
 def test_same_prompt_twice(client, record_property):
@@ -10,6 +12,7 @@ def test_same_prompt_twice(client, record_property):
     assert first.strip() != ""
     assert second.strip() != ""
 
+@pytest.mark.slow
 def test_long_prompt_shortens_output(client):
     # longest valid request; the free tier can be slow, so allow extra time for warm up
     short = client.post("/generate", json={"prompt": "Once upon a time", "max_tokens": 256}, timeout=180)
