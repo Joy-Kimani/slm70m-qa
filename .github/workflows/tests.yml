@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quick-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The tests are black-box HTTP checks, so no model or torch needed here
+      - name: Install test dependencies
+        run: pip install pytest httpx
+
+      - name: Run quick tests against the live API
+        env:
+          API_URL: https://slm70m.onrender.com
+          API_READY_TIMEOUT: "300"
+        run: python -m pytest -m "not slow" -v
